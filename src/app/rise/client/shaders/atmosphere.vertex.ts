@@ -13,14 +13,10 @@ varying vec3 vBetaM;
 varying float vLightE;
 
 const float e = 2.71828182845904523536028747135266249775724709369995957;
-const float pi = 3.141592653589793238462643383279502884197169;
-const float v = 4.0;
 const float cutOffAngle = 1.6110731556870734;
 const float steepness = 1.5;
 const float EE = 1000.0;
-const vec3 lambda = vec3(680E-9, 550E-9, 450E-9);
 const vec3 totalRayleigh = vec3(5.804542996261093E-6, 1.3562911419845635E-5, 3.0265902468824876E-5);
-const vec3 K = vec3(0.686, 0.678, 0.666);
 const vec3 MieConst = vec3(1.8399918514433978E14, 2.7798023919660528E14, 4.0790479543861094E14);
 
 float lightIntensity(float zenithAngleCos) {
