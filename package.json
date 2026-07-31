@@ -39,5 +39,6 @@
     "tailwind-merge": "3.3.1",
     "tailwindcss": "4.1.13",
     "typescript": "5.3.3"
-  }
+  },
+  "packageManager": "pnpm@8.2.0+sha1.41bf53189f36dd17c23e98d6b8f9903f5ccfc200"
 }
