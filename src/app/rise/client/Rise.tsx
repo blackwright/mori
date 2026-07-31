@@ -10,7 +10,7 @@ export function Rise() {
   const [areDetailsOpen] = useDetailsSearchParams();
 
   return (
-    <FullScreenMain>
+    <FullScreenMain className="cursor-pointer">
       <Canvas
         camera={{
           position: [0, -20, 100],
@@ -29,8 +29,8 @@ export function Rise() {
         {areDetailsOpen && (
           <Drawer>
             <p>
-              An exercise in lighting with react-three-fiber (borrowing heavily
-              from the Three.js{' '}
+              An exercise in lighting and gravity (borrowing heavily from the
+              Three.js{' '}
               <a
                 href="https://threejs.org/examples/webgl_shaders_sky.html"
                 target="_blank"
@@ -40,10 +40,12 @@ export function Rise() {
               ).
             </p>
             <p>
-              The light source is mapped to a sine wave function for movement
-              and the position of the light source determines its intensity.
-              Simultaneously, tone mapping exposure is adjusted for overall
-              lighting.
+              Gravity constantly pulls the light back toward the horizon.
+              Clicking or holding down the pointer applies an upward thrust that
+              lifts it into the sky. Momentum carries through each change of
+              direction, so the light eases between rising and falling. The
+              height of the light source determines its intensity, adjusting
+              tone mapping exposure for overall lighting.
             </p>
             <p>
               A vertex shader calculates Rayleigh scattering and Mie scattering
