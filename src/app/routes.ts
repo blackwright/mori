@@ -3,10 +3,14 @@ import type { Route } from 'next';
 type RouteObject = {
   title: string;
   path: Route;
-  img: string;
+  img?: string;
 };
 
 export const routes: RouteObject[] = [
+  {
+    title: 'Pluribus',
+    path: '/pluribus',
+  },
   {
     title: 'Cogitator',
     path: '/cogitator',
