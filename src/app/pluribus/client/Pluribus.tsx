@@ -6,7 +6,7 @@ import { Scene } from './Scene';
 
 export function Pluribus() {
   return (
-    <FullScreenMain className="bg-black">
+    <FullScreenMain className="cursor-pointer bg-black">
       <Canvas
         camera={{
           position: [0, 0, 100],
