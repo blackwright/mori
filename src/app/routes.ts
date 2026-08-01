@@ -10,6 +10,7 @@ export const routes: RouteObject[] = [
   {
     title: 'Pluribus',
     path: '/pluribus',
+    img: '/thumbnails/pluribus.webp',
   },
   {
     title: 'Cogitator',
