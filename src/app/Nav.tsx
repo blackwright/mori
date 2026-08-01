@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { DetailsButton } from './DetailsButton';
 import { MenuButton } from './MenuButton';
-import { NAV_SEARCH_PARAM } from './constants';
+import { HIDE_UI_SEARCH_PARAM, NAV_SEARCH_PARAM } from './constants';
 import { routes } from './routes';
 
 export function Nav() {
@@ -17,6 +17,14 @@ export function Nav() {
 
   const isNavOpen =
     searchParams.get(NAV_SEARCH_PARAM.key) === NAV_SEARCH_PARAM.value;
+
+  // Hide all the UI when hideui is in the URL, so screenshots come out clean.
+  const isUiHidden =
+    searchParams.get(HIDE_UI_SEARCH_PARAM.key) === HIDE_UI_SEARCH_PARAM.value;
+
+  if (isUiHidden) {
+    return null;
+  }
 
   const handleChangeIsNavOpen = (newIsNavOpen: boolean) => {
     const newSearchParams = new URLSearchParams(searchParams);
