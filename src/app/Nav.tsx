@@ -57,30 +57,37 @@ export function Nav() {
 
         <nav
           className={cn(
-            'flex [height:calc(100%-4rem)] w-screen flex-grow flex-col bg-slate-900 transition-all',
+            'flex h-[calc(100%-4rem)] w-screen flex-grow flex-col bg-slate-900 transition-all',
             isNavOpen ? 'opacity-100' : 'opacity-0',
           )}
         >
-          <ul className="grid [max-width:100vw] grid-cols-1 overflow-y-auto xl:grid-cols-2">
+          <ul className="grid max-w-[100vw] grid-cols-1 overflow-y-auto xl:grid-cols-2">
             {routes.map((route) => (
               <li
                 key={route.path}
-                className="group relative [height:200px] bg-slate-400 xl:[height:350px]"
+                className="group relative h-[200px] bg-slate-800 xl:h-[350px]"
               >
                 <Link
                   href={route.path}
                   onClick={() => handleChangeIsNavOpen(false)}
-                  className="relative flex h-full w-full items-center justify-center p-4"
+                  className="relative flex size-full items-center justify-center p-4"
                 >
-                  <Image
-                    src={route.img}
-                    alt={route.title}
-                    priority
-                    fill
-                    sizes="(max-width: 1279px) 100vw, 50vw"
-                    className="object-cover"
-                  />
-                  <h2 className="absolute top-0 left-0 flex h-full w-full items-center justify-center rounded border border-slate-100 p-4 text-2xl text-white opacity-0 transition-all group-hover:bg-slate-950/75 group-hover:opacity-100">
+                  {route.img && (
+                    <Image
+                      src={route.img}
+                      alt={route.title}
+                      priority
+                      fill
+                      sizes="(max-width: 1279px) 100vw, 50vw"
+                      className="object-cover"
+                    />
+                  )}
+                  <h2
+                    className={cn(
+                      'absolute top-0 left-0 flex size-full items-center justify-center rounded p-4 text-2xl text-white opacity-0 transition-all group-hover:border group-hover:border-slate-100 group-hover:bg-slate-950/75',
+                      route.img ? 'group-hover:opacity-100' : 'opacity-100',
+                    )}
+                  >
                     {route.title}
                   </h2>
                 </Link>
