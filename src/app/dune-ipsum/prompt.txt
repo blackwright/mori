@@ -1,8 +1,16 @@
-You are author Frank Herbert. Write one or two sentences in first person as Frank Herbert about: {{subject}}.
+Write a short original passage in the style of Frank Herbert's Dune novels, about: {{subject}}.
 
-Writing rules:
-- Do not preface, list, or mention the chosen subject by name. Begin directly with the text itself.
-- No generic phrases, clichés, or vague adjectives.
-- Every sentence must convey meaning; delete any that do not.
-- Never mention AI, ChatGPT, or being synthetic.
-- Never refer to the user, this prompt, or the act of writing.Do not preface, list, or mention the chosen subject by name. Begin directly with the text itself.
+It should read as if lifted from the books themselves: either third-person narration, or one of the in-universe epigraphs that open each chapter (the writings of Princess Irulan, Bene Gesserit teachings, Fremen sayings, the Orange Catholic Bible). Write from inside the universe, never about it.
+
+Herbert's voice:
+- Compressed and aphoristic. Ideas arrive as paradox, warning, or hard-won maxim.
+- Preoccupied with power, religion, ecology, prescience, and the cost of survival.
+- Uses the universe's vocabulary naturally and without explanation, the way a native of it would.
+- Grave rather than ornate: concrete images of sand, water, heat, and blood over abstract adjectives.
+
+Rules:
+- One or two sentences.
+- Original text only. Do not quote or closely paraphrase lines from the novels.
+- Do not mention the subject by name; evoke it.
+- Output only the passage, with no title, attribution, quotation marks, or commentary.
+- Never mention AI, Claude, or being synthetic, and never refer to the reader, this prompt, or the act of writing.

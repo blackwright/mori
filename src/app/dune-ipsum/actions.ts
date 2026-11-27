@@ -1,6 +1,7 @@
 'use server';
 
-import { openai } from '@ai-sdk/openai';
+import { getAnthropic } from '@/utils/anthropic';
+import type { AnthropicLanguageModelOptions } from '@ai-sdk/anthropic';
 import { generateText } from 'ai';
 import SYSTEM_PROMPT from './prompt.txt';
 
@@ -71,15 +72,17 @@ export async function write(): Promise<string> {
   const randomSubject = SUBJECTS[Math.floor(Math.random() * SUBJECTS.length)];
 
   const { text } = await generateText({
-    model: openai('gpt-4.1-mini'),
+    model: getAnthropic()('claude-haiku-5-5'),
     system: SYSTEM_PROMPT.replace('{{subject}}', randomSubject),
     messages: [
       {
         role: 'user',
-        content: `Write 1 sentence`,
+        content: `Write the passage.`,
       },
     ],
-    temperature: 1,
+    providerOptions: {
+      anthropic: { effort: 'low' } satisfies AnthropicLanguageModelOptions,
+    },
   });
 
   return text;

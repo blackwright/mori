@@ -1,4 +1,5 @@
-import { openai } from '@ai-sdk/openai';
+import { getAnthropic } from '@/utils/anthropic';
+import type { AnthropicLanguageModelOptions } from '@ai-sdk/anthropic';
 import { convertToModelMessages, streamText, type UIMessage } from 'ai';
 import { NextResponse } from 'next/server';
 import SYSTEM_PROMPT from './prompt.txt';
@@ -10,9 +11,12 @@ export async function POST(req: Request) {
 
   try {
     const result = streamText({
-      model: openai('gpt-4.1-mini'),
+      model: getAnthropic()('claude-haiku-5-5'),
       system: SYSTEM_PROMPT,
-      messages: convertToModelMessages(messages),
+      messages: await convertToModelMessages(messages),
+      providerOptions: {
+        anthropic: { effort: 'low' } satisfies AnthropicLanguageModelOptions,
+      },
     });
 
     return result.toUIMessageStreamResponse();

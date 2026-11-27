@@ -415,8 +415,8 @@ export function Cogitator() {
         {areDetailsOpen && (
           <Drawer>
             <p>
-              A Chat GPT-style terminal interface that emulates an
-              &quot;imperial cogitator&quot; from Warhammer 40K.
+              A chatbot-style terminal interface that emulates an &quot;imperial
+              cogitator&quot; from Warhammer 40K.
             </p>
             <p>Ask it about itself, the setting, or lore about the universe.</p>
             <p>
@@ -432,12 +432,12 @@ export function Cogitator() {
               knows He&apos;s the one true golden god.
             </p>
             <p>
-              Uses gpt-4o with a prompt that provides backstory and restricts
-              output to be lore-friendly. The model classifies messages based on
-              the user&apos;s (non-)adherence to imperial doctrine as a level
-              between 0 and 9, returning each message with a control character
-              at the beginning of the response so that the UI can apply styles
-              while streaming.
+              Uses Claude Haiku with a prompt that provides backstory and
+              restricts output to be lore-friendly. The model classifies
+              messages based on the user&apos;s (non-)adherence to imperial
+              doctrine as a level between 0 and 9, returning each message with a
+              control character at the beginning of the response so that the UI
+              can apply styles while streaming.
             </p>
           </Drawer>
         )}
