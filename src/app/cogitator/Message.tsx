@@ -1,7 +1,8 @@
 import { interpolateColors } from '@/utils/colors';
 import { type UIMessage } from 'ai';
 import { Fragment, useEffect, useMemo, useRef } from 'react';
-import { zalgoize } from './utils';
+import { Typewriter } from './Typewriter';
+import { zalgoIntensityForLevel, zalgoize } from './utils';
 
 type Props = {
   data: UIMessage;
@@ -80,7 +81,10 @@ function ParsedText({
 
     const levelNumber = Number(level);
 
-    const result = zalgoize(children.replace(/^␁\d+?\s?/g, ''), levelNumber);
+    const result = zalgoize(
+      children.replace(/^␁\d+?\s?/g, ''),
+      zalgoIntensityForLevel(levelNumber),
+    );
 
     return [levelNumber, result];
   }, [children]);
@@ -91,7 +95,8 @@ function ParsedText({
   );
 
   useEffect(() => {
-    if (level && level > 7 && state && endingStateRef.current !== state) {
+    // Level 9 is only reached when the user authorizes the data link.
+    if (level === 9 && state && endingStateRef.current !== state) {
       onEnd(state);
       endingStateRef.current = state;
     }
@@ -101,5 +106,54 @@ function ParsedText({
     <span className="font-mono" style={{ color }}>
       {outputText}
     </span>
+  );
+}
+
+/**
+ * A line of the possession ending. Rendered without zalgo so the final
+ * exchange stays readable.
+ */
+export function PossessionLine({
+  role,
+  text,
+  onComplete,
+}: {
+  role: 'user' | 'cogitator';
+  text: string;
+  onComplete?: () => void;
+}) {
+  const elementRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    elementRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, []);
+
+  if (role === 'user') {
+    return (
+      <div
+        ref={elementRef}
+        className="text-lg text-slate-200 uppercase md:text-2xl"
+      >
+        {text}
+      </div>
+    );
+  }
+
+  return (
+    <div ref={elementRef} style={{ color: colorsByLevel[9] }}>
+      <Typewriter
+        stagger={0.02}
+        onComplete={() => {
+          elementRef.current?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'end',
+          });
+          onComplete?.();
+        }}
+        className="font-mono"
+      >
+        {text}
+      </Typewriter>
+    </div>
   );
 }

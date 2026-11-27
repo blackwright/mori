@@ -99,3 +99,12 @@ export function zalgoize(text: string, intensity: number): string {
 
   return result;
 }
+
+/**
+ * Keeps corruption light and readable while the user is still playing
+ * (levels 0–8), then jumps to full strength at level 9, when the data link is
+ * authorized.
+ */
+export function zalgoIntensityForLevel(level: number): number {
+  return level >= 9 ? 9 : level * 0.3;
+}

@@ -12,15 +12,22 @@ import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
 import { AnimatePresence } from 'motion/react';
 import { Silkscreen } from 'next/font/google';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { RotateCcw } from 'react-feather';
 import { useDetailsSearchParams } from '../hooks';
 import { AnimatedTerminal } from './AnimatedTerminal';
 import { Aquila } from './Aquila';
 import { Command } from './Command';
 import { Inquisition } from './Inquisition';
-import { Message } from './Message';
+import { Message, PossessionLine } from './Message';
 import { Typewriter } from './Typewriter';
+import { fetchPossession, type PossessionExchange } from './possession';
 import styles from './styles.module.css';
 
 const silkscreen = Silkscreen({
@@ -36,13 +43,24 @@ enum UIStatus {
   RESTARTING_PROMPT,
   INITIAL_PROMPT,
   WAITING_FOR_USER,
+  // The user authorized the data link: input is locked from here on.
   STREAMING_ENDING,
   ENDING,
+  POSSESSED,
+  POSSESSION_COMPLETE,
 }
+
+type PossessionLogEntry = {
+  role: 'user' | 'cogitator';
+  text: string;
+};
+
+const wait = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export function Cogitator() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const [input, setInput] = useState('');
 
@@ -56,6 +74,37 @@ export function Cogitator() {
 
   const [uiStatus, setUIStatus] = useState<UIStatus>(UIStatus.VOX_CHANNELS);
 
+  const isInputLocked = uiStatus >= UIStatus.STREAMING_ENDING;
+
+  const [possessionLog, setPossessionLog] = useState<PossessionLogEntry[]>([]);
+  const [isPossessionThinking, setIsPossessionThinking] = useState(false);
+
+  const messagesRef = useRef(messages);
+  const possessionRef = useRef<Promise<PossessionExchange[]> | null>(null);
+  // Incremented to cancel an in-progress possession playback.
+  const playbackIdRef = useRef(0);
+  const lineTypedRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
+
+  // Grows the prompt to fit its text, including lines typed during the ending.
+  useLayoutEffect(() => {
+    const element = inputRef.current;
+
+    if (element) {
+      element.style.height = 'auto';
+      element.style.height = `${element.scrollHeight}px`;
+    }
+  }, [input]);
+
+  useEffect(() => {
+    return () => {
+      playbackIdRef.current++;
+    };
+  }, []);
+
   const updateStatus = useCallback((newStatus: UIStatus, ms = 88) => {
     setTimeout(() => {
       setUIStatus(newStatus);
@@ -63,11 +112,19 @@ export function Cogitator() {
   }, []);
 
   const handleEnding = useCallback((endingState: 'streaming' | 'done') => {
+    // Start generating the ending while the final reply is still streaming.
+    possessionRef.current ??= fetchPossession(messagesRef.current);
+
     if (endingState === 'streaming') {
       setUIStatus(UIStatus.STREAMING_ENDING);
     } else if (endingState === 'done') {
       setUIStatus(UIStatus.ENDING);
     }
+  }, []);
+
+  const handlePossessionLineTyped = useCallback(() => {
+    lineTypedRef.current?.();
+    lineTypedRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -76,10 +133,79 @@ export function Cogitator() {
     }
   }, [uiStatus]);
 
+  // If the final reply's stream ends without reporting completion (e.g. it
+  // errors), still play the ending rather than leaving the input locked.
+  useEffect(() => {
+    if (
+      uiStatus === UIStatus.STREAMING_ENDING &&
+      (status === 'ready' || status === 'error')
+    ) {
+      setUIStatus(UIStatus.ENDING);
+    }
+  }, [uiStatus, status]);
+
+  // Plays the possession ending: the possessed user "types" each line into the
+  // input and sends it, and the cogitator answers, until the exchange ends.
+  useEffect(() => {
+    if (uiStatus !== UIStatus.ENDING) {
+      return;
+    }
+
+    const playbackId = ++playbackIdRef.current;
+    const isCancelled = () => playbackIdRef.current !== playbackId;
+
+    setUIStatus(UIStatus.POSSESSED);
+    inputRef.current?.blur();
+
+    (async () => {
+      const exchanges = await (possessionRef.current ??
+        fetchPossession(messagesRef.current));
+
+      for (const exchange of exchanges) {
+        await wait(1200);
+
+        for (let i = 1; i <= exchange.user.length; i++) {
+          if (isCancelled()) return;
+          setInput(exchange.user.slice(0, i));
+          await wait(40 + Math.random() * 60);
+        }
+
+        await wait(500);
+        if (isCancelled()) return;
+
+        setInput('');
+        setPossessionLog((log) => [
+          ...log,
+          { role: 'user', text: exchange.user },
+        ]);
+        setIsPossessionThinking(true);
+
+        await wait(900);
+        if (isCancelled()) return;
+
+        setIsPossessionThinking(false);
+
+        await new Promise<void>((resolve) => {
+          lineTypedRef.current = resolve;
+          setPossessionLog((log) => [
+            ...log,
+            { role: 'cogitator', text: exchange.cogitator },
+          ]);
+        });
+        if (isCancelled()) return;
+      }
+
+      await wait(1500);
+      if (isCancelled()) return;
+
+      setUIStatus(UIStatus.POSSESSION_COMPLETE);
+    })();
+  }, [uiStatus]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!input.trim()) {
+    if (isInputLocked || !input.trim()) {
       return;
     }
 
@@ -89,6 +215,12 @@ export function Cogitator() {
   };
 
   const handleRestart = () => {
+    playbackIdRef.current++;
+    lineTypedRef.current = null;
+    possessionRef.current = null;
+    setPossessionLog([]);
+    setIsPossessionThinking(false);
+    setInput('');
     setMessages([]);
     setUIStatus(UIStatus.RESTARTING_PROMPT);
   };
@@ -249,7 +381,16 @@ export function Cogitator() {
                   />
                 ))}
 
-                {status === 'submitted' ? (
+                {possessionLog.map((line, i) => (
+                  <PossessionLine
+                    key={i}
+                    role={line.role}
+                    text={line.text}
+                    onComplete={handlePossessionLineTyped}
+                  />
+                ))}
+
+                {status === 'submitted' || isPossessionThinking ? (
                   <LoadingIndicator className="size-8" />
                 ) : error ? (
                   <ErrorMessage>
@@ -267,7 +408,7 @@ export function Cogitator() {
                 className="flex w-full shrink-0 items-center gap-4 border-2 border-white/25 bg-green-950 p-2 focus-within:outline-1 focus-within:outline-white/75"
               >
                 <span className="w-8 shrink-0 text-white">
-                  {uiStatus >= UIStatus.STREAMING_ENDING ? (
+                  {uiStatus === UIStatus.POSSESSION_COMPLETE ? (
                     <Button
                       type="button"
                       onClick={handleRestart}
@@ -280,14 +421,32 @@ export function Cogitator() {
                   )}
                 </span>
 
-                <input
+                <textarea
                   ref={inputRef}
                   name="prompt"
+                  rows={1}
                   value={input}
                   autoFocus
                   autoComplete="off"
-                  onChange={(e) => setInput(e.target.value)}
-                  className="z-10 flex min-w-0 grow text-lg uppercase outline-0 md:text-2xl"
+                  readOnly={isInputLocked}
+                  aria-disabled={isInputLocked}
+                  onChange={(e) => {
+                    if (!isInputLocked) {
+                      setInput(e.target.value);
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    // Enter sends, as it did with a single-line input.
+                    if (
+                      e.key === 'Enter' &&
+                      !e.shiftKey &&
+                      !e.nativeEvent.isComposing
+                    ) {
+                      e.preventDefault();
+                      e.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                  className="z-10 flex max-h-48 min-w-0 grow resize-none overflow-y-auto text-lg uppercase outline-0 md:text-2xl"
                 />
               </form>
             )}

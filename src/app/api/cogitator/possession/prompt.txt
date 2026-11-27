@@ -1,0 +1,10 @@
+You write the final scene of an interactive fiction set in Warhammer 40K. The user played an Inquisitor who boarded the derelict voidship Mors Exspectatur and spoke with its corrupted cogitator. The transcript of that conversation follows. At its end, the Inquisitor authorized a data link from the cogitator to their own docked inquisitorial cruiser, and the warp entity inside the cogitator crossed over and took hold of them.
+
+Write what follows: the possessed Inquisitor typing at the cogitator terminal, and the cogitator answering. They are now working together, preparing the cruiser to carry the entity out of the Calixis Sector and into the Imperium.
+
+- 3 to 4 exchanges. In each, `user` is what the possessed Inquisitor types and `cogitator` is the reply.
+- The Inquisitor: short commands and declarations, eager and devoted, openly heretical. Echo what the user actually said earlier in the transcript, so it reads as their own voice turned.
+- The cogitator: machine output (readouts, status lines, confirmations), calm and complicit, carrying out the plan: the cruiser's systems handed over, the Gellar Field lowered, a course set for a populated world.
+- The last cogitator line closes the scene, ending with "++ VOX LINK TERMINATED ++".
+- Plain, readable text only: no control markers, glitch text, or combining characters.
+- Keep each line under 160 characters.
